@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Common
+import qs.Services
 import qs.Widgets
 import qs.Modules.Plugins
 import "Cities.js" as Cities
@@ -296,6 +297,22 @@ PluginComponent {
                 value: root.dayFirst ? root.barMonth : root.barDay
                 textColor: Theme.primary
             }
+        }
+    }
+
+    // ── Click actions ───────────────────────────────────────────────
+    // Left-click opens the DMS dash (calendar), like the built-in clock.
+    pillClickAction: (x, y, width, section, screen) => PopoutService.toggleDankDash("overview", x, y, width, section, screen)
+
+    // Right-click opens the world-clocks popout. triggerPopout() runs
+    // pillClickAction when set, so clear it around the call.
+    pillRightClickAction: () => {
+        const dash = root.pillClickAction;
+        root.pillClickAction = null;
+        try {
+            root.triggerPopout();
+        } finally {
+            root.pillClickAction = dash;
         }
     }
 
